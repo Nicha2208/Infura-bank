@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="เว็บ DApp สำหรับฝาก ถอน และตรวจสอบยอดเงินใน Smart Contract Bank"
+    />
+    <meta name="theme-color" content="#0b1020" />
+    <title>ChainBank | Decentralized Bank</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script
+      src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.13.5/ethers.umd.min.js"
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+      defer
+    ></script>
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="ChainBank หน้าแรก">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>CHAIN<span class="brand-light">BANK</span></span>
+        </a>
+        <div class="topbar-actions">
+          <span class="network-indicator">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="network-label">ยังไม่เชื่อมต่อ</span>
+          </span>
+          <button class="button button-outline button-connect" id="connect-button" type="button">
+            <span class="wallet-icon" aria-hidden="true">◈</span>
+            <span id="connect-label">เชื่อมต่อ MetaMask</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero">
+          <div class="hero-copy">
+            <div class="eyebrow"><span></span> DECENTRALIZED BANKING</div>
+            <h1>ธนาคารของคุณ<br /><span>บน Blockchain</span></h1>
+            <p class="hero-description">
+              ฝาก ถอน และตรวจสอบยอดเงินผ่าน Smart Contract ได้โดยตรง
+              ทุกธุรกรรมได้รับการยืนยันจากเครือข่าย Ethereum
+            </p>
+            <div class="student-card">
+              <span class="student-icon" aria-hidden="true">✦</span>
+              <div>
+                <p class="student-name" id="student-name-display">กรอกชื่อ-สกุลของนักศึกษา</p>
+                <p class="student-id" id="student-id-display">รหัสนักศึกษา: ยังไม่ได้ระบุ</p>
+              </div>
+              <button
+                class="icon-button"
+                id="edit-profile-button"
+                type="button"
+                aria-label="แก้ไขข้อมูลนักศึกษา"
+                title="แก้ไขข้อมูลนักศึกษา"
+              >
+                ✎
+              </button>
+            </div>
+          </div>
+
+          <div class="hero-visual" aria-hidden="true">
+            <div class="orbit orbit-one"></div>
+            <div class="orbit orbit-two"></div>
+            <div class="orbit orbit-three"></div>
+            <div class="coin coin-back">Ξ</div>
+            <div class="coin coin-front">Ξ</div>
+            <div class="visual-caption">
+              <span class="caption-line"></span>
+              <span>YOUR MONEY. YOUR CONTROL.</span>
+            </div>
+          </div>
+        </section>
+
+        <section class="wallet-strip" aria-label="สถานะกระเป๋าเงิน">
+          <div class="wallet-detail">
+            <span class="detail-label">กระเป๋าที่เชื่อมต่อ</span>
+            <span class="detail-value mono" id="wallet-address">ยังไม่ได้เชื่อมต่อ</span>
+          </div>
+          <div class="strip-divider" aria-hidden="true"></div>
+          <div class="wallet-detail">
+            <span class="detail-label">Smart Contract</span>
+            <span class="detail-value mono" id="contract-address-display">ยังไม่ได้ตั้งค่า</span>
+          </div>
+          <button class="text-button" id="edit-contract-button" type="button">
+            ตั้งค่าสัญญา <span aria-hidden="true">↗</span>
+          </button>
+        </section>
+
+        <section class="dashboard" aria-label="จัดการเงินในบัญชี">
+          <article class="balance-card">
+            <div class="card-topline">
+              <span class="eyebrow">MY CONTRACT BALANCE</span>
+              <span class="balance-badge"><span></span> ON-CHAIN</span>
+            </div>
+            <div class="balance-main">
+              <div>
+                <p class="detail-label">ยอดเงินของกระเป๋านี้</p>
+                <p class="balance-amount"><span id="balance-value">—</span><span class="balance-unit">ETH</span></p>
+              </div>
+              <div class="balance-coin" aria-hidden="true">Ξ</div>
+            </div>
+            <div class="balance-bottom">
+              <span id="balance-updated">เชื่อมต่อกระเป๋าและตั้งค่าสัญญาเพื่อเริ่มต้น</span>
+              <button class="button button-refresh" id="check-balance-button" type="button" disabled>
+                <span aria-hidden="true">↻</span> ตรวจสอบยอด
+              </button>
+            </div>
+          </article>
+
+          <article class="action-card">
+            <div class="card-heading">
+              <div class="heading-icon deposit-icon" aria-hidden="true">↓</div>
+              <div>
+                <h2>ฝากเงิน</h2>
+                <p>ส่ง ETH เข้าบัญชีใน Smart Contract</p>
+              </div>
+            </div>
+            <form id="deposit-form" class="transaction-form">
+              <label for="deposit-amount">จำนวนเงิน</label>
+              <div class="amount-input">
+                <input
+                  id="deposit-amount"
+                  name="amount"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="0.00"
+                  autocomplete="off"
+                  required
+                />
+                <span>ETH</span>
+              </div>
+              <button class="button button-primary" type="submit" disabled>
+                ฝากเงิน <span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </article>
+
+          <article class="action-card">
+            <div class="card-heading">
+              <div class="heading-icon withdraw-icon" aria-hidden="true">↑</div>
+              <div>
+                <h2>ถอนเงิน</h2>
+                <p>ถอน ETH จากยอดเงินใน Smart Contract</p>
+              </div>
+            </div>
+            <form id="withdraw-form" class="transaction-form">
+              <label for="withdraw-amount">จำนวนเงิน</label>
+              <div class="amount-input">
+                <input
+                  id="withdraw-amount"
+                  name="amount"
+                  type="text"
+                  inputmode="decimal"
+                  placeholder="0.00"
+                  autocomplete="off"
+                  required
+                />
+                <span>ETH</span>
+              </div>
+              <button class="button button-secondary" type="submit" disabled>
+                ถอนเงิน <span aria-hidden="true">→</span>
+              </button>
+            </form>
+          </article>
+        </section>
+
+        <section class="notice-row" aria-label="คำแนะนำ">
+          <div class="notice-icon" aria-hidden="true">i</div>
+          <p>
+            ธุรกรรมบน Blockchain ไม่สามารถย้อนกลับได้ โปรดตรวจสอบเครือข่ายและจำนวนเงินก่อนยืนยัน
+            แนะนำให้ทดลองบน <strong>Sepolia Testnet</strong> และใช้ ETH ทดสอบเท่านั้น
+          </p>
+          <span class="secure-label"><span aria-hidden="true">◆</span> NON-CUSTODIAL</span>
+        </section>
+
+        <section class="infura-section" aria-label="การเชื่อมต่อ Infura RPC">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">INFURA SEPOLIA RPC CONNECTION</span>
+              <h2>ตรวจสอบการเชื่อมต่อ Infura</h2>
+            </div>
+          </div>
+          <article class="infura-card">
+            <div class="card-topline">
+              <span class="eyebrow">RPC Configuration</span>
+              <span class="balance-badge"><span></span> TESTNET</span>
+            </div>
+            <div class="infura-info">
+              <p class="detail-label">RPC URL</p>
+              <div class="infura-url">
+                <code id="infuraUrlText">https://sepolia.infura.io/v3/c352b5c6ca074ceb879c531bada4fbe6</code>
+                <button class="icon-button copy-button" id="copy-rpc-button" type="button" title="คัดลอก RPC URL">📋</button>
+              </div>
+            </div>
+            <div class="transaction-form">
+              <p class="detail-label">Bank Contract Address</p>
+              <div class="infura-url">
+                <code>0xc046117f55e646461f3a233fc3b020a43fc8d39d</code>
+              </div>
+            </div>
+            <div class="transaction-form">
+              <p class="detail-label">สถานะการเชื่อมต่อ</p>
+              <div class="infura-status">
+                <span class="status-indicator" id="infuraStatusDot"></span>
+                <span id="infuraStatus">ยังไม่ทดสอบ</span>
+              </div>
+              <button class="button button-primary" id="verifyInfuraBtn" type="button">
+                ทดสอบ &amp; ยืนยันการเชื่อมต่อ Infura
+              </button>
+            </div>
+            <div class="infura-results">
+              <div class="result-item">
+                <span class="result-label">Block ล่าสุดบน Sepolia:</span>
+                <span class="result-value mono" id="infuraBlockNumber">-</span>
+              </div>
+              <div class="result-item">
+                <span class="result-label">ยอดเงินใน Contract (ระบุ Address):</span>
+                <span class="result-value mono" id="infuraReadBalance">-</span>
+              </div>
+            </div>
+            <div class="transaction-form">
+              <label for="lookupAddress">ค้นหายอดเงิน (Contract Read)</label>
+              <div class="amount-input">
+                <input 
+                  type="text" 
+                  id="lookupAddress" 
+                  placeholder="0x... (ใส่ address เพื่อเช็กยอดผ่าน Infura)" 
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+              </div>
+              <button class="button button-secondary" id="lookupAddressBtn" type="button">
+                ค้นหา
+              </button>
+            </div>
+          </article>
+        </section>
+
+        <section class="activity-section">
+          <div class="section-heading">
+            <div>
+              <span class="eyebrow">RECENT ACTIVITY</span>
+              <h2>รายการธุรกรรม</h2>
+            </div>
+            <span class="activity-note">รายการจากการใช้งานครั้งนี้</span>
+          </div>
+          <div class="activity-list" id="activity-list">
+            <div class="empty-activity">
+              <span aria-hidden="true">◷</span>
+              <p>ยังไม่มีรายการธุรกรรม</p>
+              <span>ธุรกรรมที่ทำจากหน้านี้จะแสดงที่นี่</span>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <a class="brand footer-brand" href="./">
+          <span class="brand-mark" aria-hidden="true">C</span>
+          <span>CHAIN<span class="brand-light">BANK</span></span>
+        </a>
+        <span>สร้างขึ้นเพื่อเรียนรู้การใช้งาน Smart Contract</span>
+        <span class="footer-chain"><span class="status-dot"></span> Ethereum compatible</span>
+      </footer>
+    </div>
+
+    <dialog class="settings-dialog" id="profile-dialog" aria-labelledby="profile-title">
+      <form class="dialog-content" id="profile-form" method="dialog">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="ปิด">×</button>
+        <span class="eyebrow">STUDENT PROFILE</span>
+        <h2 id="profile-title">ข้อมูลนักศึกษา</h2>
+        <p>ข้อมูลนี้จะแสดงบนหน้าเว็บและบันทึกไว้ในเบราว์เซอร์เครื่องนี้</p>
+        <label for="student-id-input">รหัสนักศึกษา</label>
+        <input id="student-id-input" name="studentId" type="text" maxlength="40" placeholder="กรอกรหัสนักศึกษา" />
+        <label for="student-name-input">ชื่อ-สกุล</label>
+        <input id="student-name-input" name="studentName" type="text" maxlength="100" placeholder="กรอกชื่อและนามสกุล" />
+        <button class="button button-primary dialog-submit" type="submit">บันทึกข้อมูล</button>
+      </form>
+    </dialog>
+
+    <dialog class="settings-dialog" id="contract-dialog" aria-labelledby="contract-title">
+      <form class="dialog-content" id="contract-form" method="dialog">
+        <button class="dialog-close" type="button" data-close-dialog aria-label="ปิด">×</button>
+        <span class="eyebrow">CONTRACT SETTINGS</span>
+        <h2 id="contract-title">ตั้งค่า Smart Contract</h2>
+        <p>วาง address ของ Bank ที่ deploy แล้วบนเครือข่ายเดียวกับ MetaMask</p>
+        <label for="contract-address-input">Contract address</label>
+        <input
+          id="contract-address-input"
+          name="contractAddress"
+          type="text"
+          inputmode="text"
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="0x..."
+          required
+        />
+        <p class="dialog-hint">ตัวอย่างเครือข่ายสำหรับทดสอบ: Sepolia Testnet</p>
+        <button class="button button-primary dialog-submit" type="submit">บันทึก address</button>
+      </form>
+    </dialog>
+
+    <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+  </body>
+</html>
